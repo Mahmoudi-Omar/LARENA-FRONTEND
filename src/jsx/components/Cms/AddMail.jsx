@@ -1,0 +1,125 @@
+import { useState } from 'react';
+import {Link} from 'react-router-dom';
+import {Collapse} from 'react-bootstrap';
+import CkEditorBlog from '../CkEditorBlog';
+import PageTitle from '../../layouts/PageTitle';
+
+const AddMail = () => {
+    const [collapseBtn, setCollapseBtn] = useState(true);
+    return (
+        <>
+            <PageTitle activeMenu={'Add Email'} motherMenu={'Dashboard'} />
+            <div className="container-fluid">
+                <div className="row">
+                    <div className="col-xl-12">
+                        <Link to={"/email-template"} type="submit" className="btn btn-primary mb-3">List Email Template</Link>
+                    </div>
+                    <div className="col-xl-12">
+                        <div className="card card-collapse">                            
+                            <div className="card-header">
+								<h4 className="card-title"><i className="fa-solid fa-envelope me-1 text-primary"></i> Add Email Template</h4>
+								<Link to={"#"} className={`collapse-indicator ${collapseBtn ? 'collapsed' : '' }`} 
+                                    onClick={()=>setCollapseBtn(!collapseBtn)}
+                                >
+									<i className="fa fa-angle-down" />
+								</Link>
+							</div>
+                            <Collapse in={collapseBtn}>                                
+                                <div className="card-body">
+                                    <div className="row">
+                                        <div className="col-xl-6">
+                                            <form>
+												<div className="mb-3">
+													<label className="form-label">Title</label>
+													<input type="text" className="form-control" />
+													<div className="form-text">Title should be meaning full like : registration email, forgot password email.</div>
+												</div>
+												<div className="mb-3">
+													<label className="form-label">Description</label>
+													<textarea className="form-control" rows="5"></textarea>
+													<div className="form-text">Decribe about this email template. </div>
+												</div>
+											</form>
+                                        </div>
+                                        <div className="col-xl-6">
+                                            <div className="mb-3">
+                                                <label  className="form-label">Slug</label>
+                                                <input className="form-control bg-light" type="text" placeholder="Slug" aria-label="Disabled input example" disabled />
+                                                <div className="form-text">slug will use for url. can't edited.</div>
+                                            </div>
+                                            <div className="mb-3">
+                                                <label className="form-label">Placeholder</label>
+                                                <div className="bg-light ic-scroll height140 p-3 rounded">
+                                                    <div className="d-grid mb-3">
+                                                        <h6 className="mb-0">User Configuration</h6>
+                                                        <span>#USERNAME#: Username can display with this placeholder.</span>
+                                                        <span>#USERNAME#: Username can display with this placeholder.</span>
+                                                        <span>#LASTNAME#: Lastname can display with this placeholder.</span>
+                                                        <span>#TELEPHONE#: Contact number can display with this placeholder.</span>
+                                                        <span>#PASSWORD#: password can display with this placeholder.</span>
+                                                        <span>#SITENAME#: Site name can display with this placeholder.</span>
+                                                    </div>
+                                                    <div className="d-grid mb-3">
+                                                        <h6 className="mb-0">Config Configuration</h6>
+                                                        <span>#SITENAME#: Site name can display with this placeholder.</span>
+                                                        <span>#ADMINEMAIL#: Admin email can display with this placeholder.</span>
+                                                        <span>#SUPPORTEMAIL#: Support email can display with this placeholder.</span>
+                                                        <span>#SITEADDRESS#: Site address can display with this placeholder.</span>
+                                                    </div>
+                                                    <div className="d-grid mb-3">
+                                                        <h6>Generate Configuration</h6>
+                                                        <span>#ACTIVATIONLINK#: Activation link can display with this placeholder.</span>
+                                                        <span>#SITELOGO#: Site logo can display with this placeholder.</span>
+                                                        <span>#LOGINLINK#: Login link can display with this placeholder.</span>
+                                                        <span>#REGESTERLINK#: Registration link can display with this placeholder.</span>
+                                                        <span>#REGESTERLINK#: Registration link can display with this placeholder.</span>
+                                                    </div>
+                                                    <div className="d-grid mb-3">
+                                                        <h6>Contact Configuration</h6>
+                                                        <span>#NAME#: Contact user name can display with this placeholder.</span>
+                                                        <span>#EMAIL#: Contact user email can display with this placeholder.</span>
+                                                        <span>#MESSAGE#: Contact user message can display with this placeholder.</span>
+                                                    </div>
+                                                    <div className="d-grid mb-3">
+                                                        <h6>Subscribe Configuration</h6>
+                                                        <span>#USERNAME#: Subscribe user email can display with this placeholder.</span>
+                                                    </div>
+                                                    <div className="d-grid mb-3">
+                                                        <h6>Order Configuration</h6>
+                                                        <span>#STATUS#: Order Status can display with this placeholder.</span>
+                                                        <span>#FIRSTNAME#: User first name can display with this placeholder.</span>
+                                                        <span>#LASTNAME#: User last name can display with this placeholder.</span>
+                                                        <span>#MESSAGE#: Delivery details or expected deliery date. This message will deliver to customer.</span>
+                                                        <span>#ID#: Order number can display with this placeholder.</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <div className="col-xl-12">                                            
+                                            <label  className="form-label">Email Template</label>
+                                            <div id="ckeditor">                                                
+                                                <CkEditorBlog />
+                                            </div>
+                                            <div className="form-text mb-3">This design will show in recieved email and place holders will replace with dynamic content.</div>                                            
+                                        </div>
+                                        <label className="form-label">Status</label>
+                                        <div className="form-check custom-checkbox mb-3">
+                                            <input className="form-check-input" type="checkbox" id="checkboxDeactivation" required="" />
+                                            <label className="form-check-label" htmlFor="checkboxDeactivation">Active status template will use in email sending only.</label>
+                                        </div>
+                                        <div className="text-end">
+                                            <button type="button" className="btn btn-primary">Save EmailTemplate</button>
+                                        </div>                                        
+                                    </div>
+                                </div>                   
+                            </Collapse>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+};
+
+export default AddMail;

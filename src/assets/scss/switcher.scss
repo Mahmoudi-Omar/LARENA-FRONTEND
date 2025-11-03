@@ -1,0 +1,18 @@
+// Bootstrap SCSS Functions
+@import "../vendor/bootstrap/scss/functions.scss";
+
+// Theme Custom Variables
+@import "./abstracts/bs-custom";
+@import "./abstracts/variable";
+@import "./abstracts/mixin";
+@import "./abstracts/maps";
+
+// Bootstrap Custom SCSS
+@import "../vendor/bootstrap/scss/variables";
+@import "../vendor/bootstrap/scss/variables-dark";
+@import "../vendor/bootstrap/scss/maps";
+@import "../vendor/bootstrap/scss/mixins";
+@import "../vendor/bootstrap/scss/utilities";
+
+// Switcher SCSS
+@import "./switcher/switcher-right.scss";
