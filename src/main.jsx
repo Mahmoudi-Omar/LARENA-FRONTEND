@@ -5,12 +5,15 @@ import { BrowserRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { store } from "./store/store";
 import ThemeContext from "./context/ThemeContext";
+import { DateRangeProvider } from "./context/DateRangeContext.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <Provider store={store}>
     <BrowserRouter basename="/">
       <ThemeContext>
-        <App />
+        <DateRangeProvider>
+          <App />
+        </DateRangeProvider>
       </ThemeContext>
     </BrowserRouter>
   </Provider>

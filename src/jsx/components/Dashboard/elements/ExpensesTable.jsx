@@ -24,6 +24,8 @@ const ExpensesTable = ({ expenses }) => {
                     <th className="mw-150">Title</th>
                     <th className="mw-150">Amount</th>
                     <th className="mw-150">Category</th>
+                    <th className="mw-150">Date</th>
+                    <th className="mw-150">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -37,6 +39,17 @@ const ExpensesTable = ({ expenses }) => {
                       </td>
                       <td>
                         <span>{item.category}</span>
+                      </td>
+                      <td>
+                        <span>{item.expenseDate.split("T")[0]}</span>
+                      </td>
+
+                      <td>
+                        <div className="d-flex gap-1 justify-content-start">
+                          <div className="btn btn-square btn-sm btn-danger tp-btn-light">
+                            <i className="fi fi-rr-trash fs-5" />
+                          </div>
+                        </div>
                       </td>
                     </tr>
                   ))}

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { CSVLink } from "react-csv";
 import { Dropdown } from "react-bootstrap";
@@ -31,12 +31,54 @@ const Members = () => {
     fetchMembers();
   }, []);
 
-  const filteredMembers = filterMembers(
+  const filteredMembers = useMemo(() => filterMembers(
     members,
     searchTerm,
     selectedSport,
     selectedStatus
-  );
+  ), [members, searchTerm, selectedSport, selectedStatus]);
+
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'ascending' });
+
+  const handleSort = (key) => {
+    let direction = 'ascending';
+    if (sortConfig.key === key && sortConfig.direction === 'ascending') {
+      direction = 'descending';
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const sortedMembers = useMemo(() => {
+    let sorted = [...filteredMembers];
+    if (sortConfig.key) {
+      sorted.sort((a, b) => {
+        let aValue, bValue;
+
+        const getLastPaymentDate = (m) => m.payments?.length > 0 ? m.payments[m.payments.length - 1]?.paymentDate : null;
+        const getExpiryDate = (m) => m.payments?.length > 0 ? m.payments[m.payments.length - 1]?.expiryDate : null;
+
+        if (sortConfig.key === 'joinDate') {
+          aValue = a.joinDate ? new Date(a.joinDate) : new Date(0);
+          bValue = b.joinDate ? new Date(b.joinDate) : new Date(0);
+        } else if (sortConfig.key === 'paymentDate') {
+          aValue = getLastPaymentDate(a) ? new Date(getLastPaymentDate(a)) : new Date(0);
+          bValue = getLastPaymentDate(b) ? new Date(getLastPaymentDate(b)) : new Date(0);
+        } else if (sortConfig.key === 'expiryDate') {
+          aValue = getExpiryDate(a) ? new Date(getExpiryDate(a)) : new Date(0);
+          bValue = getExpiryDate(b) ? new Date(getExpiryDate(b)) : new Date(0);
+        }
+
+        if (aValue < bValue) {
+          return sortConfig.direction === 'ascending' ? -1 : 1;
+        }
+        if (aValue > bValue) {
+          return sortConfig.direction === 'ascending' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+    return sorted;
+  }, [filteredMembers, sortConfig]);
 
   const handleResetFilters = () => {
     setSearchTerm("");
@@ -44,35 +86,7 @@ const Members = () => {
     setSelectedStatus("");
   };
 
-  const [data, setData] = useState(
-    document.querySelectorAll("#employee-tbl_wrapper tbody tr")
-  );
-  const sort = 10;
-  const activePag = useRef(0);
-  const [test, settest] = useState(0);
-  const chageData = (frist, sec) => {
-    for (var i = 0; i < data.length; ++i) {
-      if (i >= frist && i < sec) {
-        data[i].classList.remove("d-none");
-      } else {
-        data[i].classList.add("d-none");
-      }
-    }
-  };
 
-  useEffect(() => {
-    setData(document.querySelectorAll("#employee-tbl_wrapper tbody tr"));
-  }, [test]);
-
-  activePag.current === 0 && chageData(0, sort);
-  let paggination = Array(Math.ceil(data.length / sort))
-    .fill()
-    .map((_, i) => i + 1);
-  const onClick = (i) => {
-    activePag.current = i;
-    chageData(activePag.current * sort, (activePag.current + 1) * sort);
-    settest(i);
-  };
 
   const invite = useRef();
   const employe = useRef();
@@ -174,16 +188,22 @@ const Members = () => {
                           <th className="mw-150">Member Name</th>
                           <th className="mw-150">Phone Number</th>
                           <th className="mw-150">Status</th>
-                          <th className="mw-150">Payment Date</th>
-                          <th className="mw-150">Expiry Date</th>
-                          <th className="mw-150">Join Date</th>
+                          <th className="mw-150" onClick={() => handleSort('paymentDate')} style={{ cursor: 'pointer' }}>
+                            Payment Date {sortConfig.key === 'paymentDate' && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
+                          </th>
+                          <th className="mw-150" onClick={() => handleSort('expiryDate')} style={{ cursor: 'pointer' }}>
+                            Expiry Date {sortConfig.key === 'expiryDate' && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
+                          </th>
+                          <th className="mw-150" onClick={() => handleSort('joinDate')} style={{ cursor: 'pointer' }}>
+                            Join Date {sortConfig.key === 'joinDate' && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
+                          </th>
                           <th className="mw-150">Weight</th>
 
                           <th>Action</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {filteredMembers.map((member, index) => {
+                        {sortedMembers.map((member, index) => {
                           const joinDate = member.joinDate
                             ? member.joinDate.split("T")[0]
                             : "-";
@@ -237,8 +257,13 @@ const Members = () => {
 
                               <td>
                                 <div className="d-flex gap-1 justify-content-end">
-                                  <div className="btn btn-square btn-sm btn-primary tp-btn-light">
-                                    <i className="fi fi-rr-eye fs-5" />
+                                  <div
+                                    className="btn btn-square btn-sm btn-primary tp-btn-light"
+                                    onClick={() =>
+                                      employe.current.showEmployeModal(member)
+                                    }
+                                  >
+                                    <i className="fi fi-rr-edit fs-5" />
                                   </div>
                                   <div className="btn btn-square btn-sm btn-danger tp-btn-light">
                                     <i className="fi fi-rr-trash fs-5" />
@@ -272,54 +297,7 @@ const Members = () => {
                         })}
                       </tbody>
                     </table>
-                    <div className="d-sm-flex text-center justify-content-between align-items-center">
-                      <div className="dataTables_info pt-3 mb-2 ps-3">
-                        Showing {activePag.current * sort + 1} to{" "}
-                        {data.length > (activePag.current + 1) * sort
-                          ? (activePag.current + 1) * sort
-                          : data.length}{" "}
-                        of {data.length} entries
-                      </div>
-                      <div
-                        className="dataTables_paginate paging_simple_numbers ps-4 pe-4 pt-2"
-                        id="example2_paginate"
-                      >
-                        <Link
-                          className="paginate_button previous disabled"
-                          to="/"
-                          onClick={() =>
-                            activePag.current > 0 &&
-                            onClick(activePag.current - 1)
-                          }
-                        >
-                          <i className="fa-solid fa-angle-left" />
-                        </Link>
-                        <span>
-                          {paggination.map((number, i) => (
-                            <Link
-                              key={i}
-                              to="/"
-                              className={`paginate_button  ${
-                                activePag.current === i ? "current" : ""
-                              } `}
-                              onClick={() => onClick(i)}
-                            >
-                              {number}
-                            </Link>
-                          ))}
-                        </span>
-                        <Link
-                          className="paginate_button next"
-                          to="/"
-                          onClick={() =>
-                            activePag.current + 1 < paggination.length &&
-                            onClick(activePag.current + 1)
-                          }
-                        >
-                          <i className="fa-solid fa-angle-right" />
-                        </Link>
-                      </div>
-                    </div>
+
                   </div>
                 </div>
               </div>

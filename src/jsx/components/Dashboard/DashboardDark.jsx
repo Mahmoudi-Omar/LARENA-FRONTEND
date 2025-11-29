@@ -1,12 +1,14 @@
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 
 //Import Components
 import { ThemeContext } from "../../../context/ThemeContext";
 import PageTitle from "../../layouts/PageTitle";
 import DashboardContent from "./DashboardContent";
+import { DateRangeProvider } from "../../../context/DateRangeContext";
 
 const DashboardDark = () => {
   const { changeBackground } = useContext(ThemeContext);
+
   useEffect(() => {
     changeBackground({ value: "dark", label: "Dark" });
   }, []);

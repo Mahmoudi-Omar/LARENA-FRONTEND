@@ -102,9 +102,11 @@ const ChartSpendingStatistic = ({ income, expenses, months }) => {
       },
     },
   };
+
   return (
     <>
       <ReactApexChart
+        key={JSON.stringify(series)}
         options={options}
         series={series}
         type="bar"

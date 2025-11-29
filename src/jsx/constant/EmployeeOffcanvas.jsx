@@ -18,9 +18,34 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
   const [phone, setPhone] = useState("");
   const [gender, setGender] = useState("");
   const [about, setAbout] = useState("");
+  const [editId, setEditId] = useState(null);
+
   useImperativeHandle(ref, () => ({
-    showEmployeModal() {
+    showEmployeModal(data) {
       setAddEmploye(true);
+      if (data) {
+        setEditId(data._id);
+        setFirstName(data.firstName);
+        setLastName(data.lastName);
+        setSport(data.sport);
+        setWeight(data.weight);
+        setPhone(data.phone);
+        setGender(data.gender);
+        setAbout(data.about || "");
+        setBirthDate(data.birthDate ? new Date(data.birthDate) : null);
+        setJoinDate(data.joinDate ? new Date(data.joinDate) : new Date());
+      } else {
+        setEditId(null);
+        setFirstName("");
+        setLastName("");
+        setSport("");
+        setWeight("");
+        setPhone("");
+        setGender("");
+        setAbout("");
+        setBirthDate(null);
+        setJoinDate(new Date());
+      }
     },
   }));
   const nav = useNavigate();
@@ -38,8 +63,13 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
         birthDate,
         joinDate,
       };
-      await membersApi.postNewMember(data);
-      toast.success("✅ Member added successfully!");
+      if (editId) {
+        await membersApi.updateMember(editId, data);
+        toast.success("✅ Member updated successfully!");
+      } else {
+        await membersApi.postNewMember(data);
+        toast.success("✅ Member added successfully!");
+      }
       if (props.onMemberAdded) props.onMemberAdded();
       setAddEmploye(false);
       setFirstName("");
@@ -69,7 +99,7 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
       >
         <div className="offcanvas-header pb-0">
           <h5 className="modal-title fs-5" id="#gridSystemModal">
-            {props.Title}
+            {editId ? "Edit Member" : props.Title}
           </h5>
           <button
             type="button"
@@ -231,7 +261,7 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
                 onClick={(e) => handleSubmit(e)}
                 className="btn btn-primary ms-2"
               >
-                Submit
+                  {editId ? "Update" : "Add"}
               </button>
             </div>
           </form>

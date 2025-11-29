@@ -1,6 +1,6 @@
 import Form from "react-bootstrap/Form";
 import { Link } from "react-router-dom";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useContext } from "react";
 import { IMAGES } from "../../constant/theme";
 import RevenueChart from "./elements/RevenueChart";
 import ChartTotalSales from "./elements/ChartTotalSales";
@@ -17,8 +17,12 @@ import paymentsApi from "../../../api/paymentsApi";
 import expensesApi from "../../../api/expensesApi";
 import RevenueBySportChart from "./elements/RevenueBySportChart";
 import statisticsApi from "../../../api/statisticsApi";
+import DatePicker from "react-datepicker";
+import { DateRangeContext } from "../../../context/DateRangeContext";
 
 const DashboardContent = () => {
+  const { dateRange } = useContext(DateRangeContext);
+  const { startDate, endDate } = dateRange;
   const [range, setRange] = useState("30"); // default last 30 days
   const [customDays, setCustomDays] = useState("");
   const [cardCounter, setCardCounter] = useState([]);
@@ -122,12 +126,21 @@ const DashboardContent = () => {
 
   const fetchRevenue = async () => {
     try {
-      const response = await paymentsApi.currentCycleRevenue();
+      const response = await statisticsApi.getRevenue(startDate, endDate);
       setRevenue(response.data.totalRevenue);
     } catch (error) {
       console.error("Error fetching revenue:", error);
     }
   };
+
+  // const fetchRevenue = async () => {
+  //   try {
+  //     const response = await paymentsApi.currentCycleRevenue();
+  //     setRevenue(response.data.totalRevenue);
+  //   } catch (error) {
+  //     console.error("Error fetching revenue:", error);
+  //   }
+  // };
 
   const fetchRevenueCycles = async () => {
     try {
@@ -159,7 +172,10 @@ const DashboardContent = () => {
 
   const getRevenueBySport = async () => {
     try {
-      const response = await statisticsApi.getRevenueBySport();
+      const response = await statisticsApi.getRevenueBySport(
+        startDate,
+        endDate
+      );
       setRevenueBySportData(response.data);
     } catch (error) {
       console.error(error);
@@ -169,7 +185,10 @@ const DashboardContent = () => {
 
   const getNetIncomeLast7Months = async () => {
     try {
-      const res = await statisticsApi.getNetIncomeLast7Months();
+      const res = await statisticsApi.getNetIncomeLast7Months(
+        startDate,
+        endDate
+      );
       const data = res.data;
       const months = data.map((item) => item.month);
       const income = data.map((item) => item.totalIncome);
@@ -189,6 +208,12 @@ const DashboardContent = () => {
   };
 
   useEffect(() => {
+    fetchRevenue();
+    getRevenueBySport();
+    getNetIncomeLast7Months();
+  }, [startDate, endDate]);
+
+  useEffect(() => {
     const fetchCards = async () => {
       await getTotalActiveMembers();
       await getTotalExpiredMembers();
@@ -196,12 +221,9 @@ const DashboardContent = () => {
       await getNewMembersThisMonth();
     };
     fetchRevenueCycles();
-    fetchRevenue();
     fetchCards();
     fetchCurrentExpensesCycle();
     fetchExpensesCycle();
-    getRevenueBySport();
-    getNetIncomeLast7Months();
   }, []);
 
   return (
@@ -231,6 +253,7 @@ const DashboardContent = () => {
           </div>
         </div>
       </div>
+
       <div className="col-xxl-4 col-xl-12">
         <div className="row">
           <div className="col-xxl-12 col-md-6">
@@ -241,7 +264,7 @@ const DashboardContent = () => {
                 className="position-absolute top-0 start-0 z-n1"
               />
               <div className="card-header pb-0 border-0 align-items-start pt-4">
-                <h4 className="card-title">Revenue Cycle</h4>
+                <h4 className="card-title">Revenue This Month</h4>
               </div>
               <div className="card-body pt-1">
                 <h3 className="display-4 text-white fw-semibold mb-2">
@@ -277,10 +300,12 @@ const DashboardContent = () => {
                 className="position-absolute top-0 start-0 z-n1"
               />
               <div className="card-header pb-0 border-0 align-items-start pt-4">
-                <h4 className="card-title">Expenses Cycle</h4>
+                <h4 className="card-title">Expenses This Month</h4>
               </div>
               <div className="card-body pt-1">
-                <h3 className="display-4 fw-semibold mb-2">{expenses} TND</h3>
+                <h3 className="display-4 fw-semibold mb-2">
+                  {lastMonthExpense} TND
+                </h3>
                 <div className="d-flex justify-content-between align-items-end">
                   <div className="clearfix">
                     <span

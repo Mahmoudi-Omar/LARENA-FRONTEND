@@ -225,16 +225,6 @@ const SideBar = () => {
           })}
         </ul>
       </div>
-      <div className="icnav-footer">
-        <a
-          href="https://coreui.w3itexperts.com/?theme=HexaBox"
-          target="_blank"
-          className="btn btn-docs btn-success w-100"
-        >
-          <span>Docs & Components</span>
-          <i className="fa-solid fa-arrow-up rotate-x" />
-        </a>
-      </div>
     </div>
   );
 };

@@ -1,11 +1,9 @@
 import ReactApexChart from "react-apexcharts";
 
 const RevenueBySportChart = ({ data }) => {
-
-
+  console.log(data);
   const series = data.map((item) => item.totalRevenue);
   const labels = data.map((item) => item.sport);
-
 
   const options = {
     chart: {
@@ -35,7 +33,13 @@ const RevenueBySportChart = ({ data }) => {
   };
 
   return (
-    <ReactApexChart options={options} series={series} type="pie" width={380} />
+    <ReactApexChart
+      key={JSON.stringify(series)}
+      options={options}
+      series={series}
+      type="pie"
+      width={380}
+    />
   );
 };
 
