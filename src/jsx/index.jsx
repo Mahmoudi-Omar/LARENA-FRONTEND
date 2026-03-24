@@ -45,7 +45,6 @@ import Calendar from "./components/AppsMenu/Calendar/Calendar";
 
 //Profile
 import Overview from "./components/Profile/Overview";
-import ProfileProjects from "./components/Profile/Projects";
 import ProjectsDetails from "./components/Profile/ProjectsDetails";
 import Campaigns from "./components/Profile/Campaigns";
 import Documents from "./components/Profile/Documents";
@@ -105,6 +104,7 @@ import Error503 from "./pages/Error503";
 
 import { ThemeContext } from "../context/ThemeContext";
 import Members from "./components/Dashboard/Members";
+import Payments from "./components/Profile/Payments";
 
 const Markup = () => {
   const allroutes = [
@@ -152,13 +152,14 @@ const Markup = () => {
     { url: "ecom-customers", component: <Customers /> },
 
     //Profile
-    { url: "profile/overview", component: <Overview /> },
-    { url: "profile/projects", component: <ProfileProjects /> },
-    { url: "profile/projects-details", component: <ProjectsDetails /> },
-    { url: "profile/campaigns", component: <Campaigns /> },
-    { url: "profile/documents", component: <Documents /> },
-    { url: "profile/followers", component: <Followers /> },
-    { url: "profile/activity", component: <Activity /> },
+    // { url: "profile/overview", component: <Overview /> },
+    // { url: "profile/projects", component: <ProfileProjects /> },
+    // { url: "profile/projects-details", component: <ProjectsDetails /> },
+    // { url: "profile/campaigns", component: <Campaigns /> },
+    // { url: "profile/documents", component: <Documents /> },
+    // { url: "profile/followers", component: <Followers /> },
+    { url: "profile/payments", component: <Payments /> },
+    { url: "profile/:fullName", component: <Overview /> },
 
     //Account
     { url: "account/overview", component: <AccountOverview /> },

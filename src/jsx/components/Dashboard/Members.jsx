@@ -9,6 +9,9 @@ import PageTitle from "../../layouts/PageTitle";
 import axios from "axios";
 import membersApi from "../../../api/membersApi";
 import { filterMembers } from "../../../utils/filters/membersFilter";
+
+import { useNavigate } from "react-router-dom";
+
 const Members = () => {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -16,6 +19,8 @@ const Members = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSport, setSelectedSport] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
+  const navigate = useNavigate();
+
   const fetchMembers = async () => {
     try {
       const { data } = await membersApi.getAll();
@@ -31,19 +36,20 @@ const Members = () => {
     fetchMembers();
   }, []);
 
-  const filteredMembers = useMemo(() => filterMembers(
-    members,
-    searchTerm,
-    selectedSport,
-    selectedStatus
-  ), [members, searchTerm, selectedSport, selectedStatus]);
+  const filteredMembers = useMemo(
+    () => filterMembers(members, searchTerm, selectedSport, selectedStatus),
+    [members, searchTerm, selectedSport, selectedStatus],
+  );
 
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'ascending' });
+  const [sortConfig, setSortConfig] = useState({
+    key: null,
+    direction: "ascending",
+  });
 
   const handleSort = (key) => {
-    let direction = 'ascending';
-    if (sortConfig.key === key && sortConfig.direction === 'ascending') {
-      direction = 'descending';
+    let direction = "ascending";
+    if (sortConfig.key === key && sortConfig.direction === "ascending") {
+      direction = "descending";
     }
     setSortConfig({ key, direction });
   };
@@ -54,25 +60,35 @@ const Members = () => {
       sorted.sort((a, b) => {
         let aValue, bValue;
 
-        const getLastPaymentDate = (m) => m.payments?.length > 0 ? m.payments[m.payments.length - 1]?.paymentDate : null;
-        const getExpiryDate = (m) => m.payments?.length > 0 ? m.payments[m.payments.length - 1]?.expiryDate : null;
+        const getLastPaymentDate = (m) =>
+          m.payments?.length > 0
+            ? m.payments[m.payments.length - 1]?.paymentDate
+            : null;
+        const getExpiryDate = (m) =>
+          m.payments?.length > 0
+            ? m.payments[m.payments.length - 1]?.expiryDate
+            : null;
 
-        if (sortConfig.key === 'joinDate') {
+        if (sortConfig.key === "joinDate") {
           aValue = a.joinDate ? new Date(a.joinDate) : new Date(0);
           bValue = b.joinDate ? new Date(b.joinDate) : new Date(0);
-        } else if (sortConfig.key === 'paymentDate') {
-          aValue = getLastPaymentDate(a) ? new Date(getLastPaymentDate(a)) : new Date(0);
-          bValue = getLastPaymentDate(b) ? new Date(getLastPaymentDate(b)) : new Date(0);
-        } else if (sortConfig.key === 'expiryDate') {
+        } else if (sortConfig.key === "paymentDate") {
+          aValue = getLastPaymentDate(a)
+            ? new Date(getLastPaymentDate(a))
+            : new Date(0);
+          bValue = getLastPaymentDate(b)
+            ? new Date(getLastPaymentDate(b))
+            : new Date(0);
+        } else if (sortConfig.key === "expiryDate") {
           aValue = getExpiryDate(a) ? new Date(getExpiryDate(a)) : new Date(0);
           bValue = getExpiryDate(b) ? new Date(getExpiryDate(b)) : new Date(0);
         }
 
         if (aValue < bValue) {
-          return sortConfig.direction === 'ascending' ? -1 : 1;
+          return sortConfig.direction === "ascending" ? -1 : 1;
         }
         if (aValue > bValue) {
-          return sortConfig.direction === 'ascending' ? 1 : -1;
+          return sortConfig.direction === "ascending" ? 1 : -1;
         }
         return 0;
       });
@@ -85,8 +101,6 @@ const Members = () => {
     setSelectedSport("");
     setSelectedStatus("");
   };
-
-
 
   const invite = useRef();
   const employe = useRef();
@@ -188,14 +202,38 @@ const Members = () => {
                           <th className="mw-150">Member Name</th>
                           <th className="mw-150">Phone Number</th>
                           <th className="mw-150">Status</th>
-                          <th className="mw-150" onClick={() => handleSort('paymentDate')} style={{ cursor: 'pointer' }}>
-                            Payment Date {sortConfig.key === 'paymentDate' && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
+                          <th
+                            className="mw-150"
+                            onClick={() => handleSort("paymentDate")}
+                            style={{ cursor: "pointer" }}
+                          >
+                            Payment Date{" "}
+                            {sortConfig.key === "paymentDate" &&
+                              (sortConfig.direction === "ascending"
+                                ? "▲"
+                                : "▼")}
                           </th>
-                          <th className="mw-150" onClick={() => handleSort('expiryDate')} style={{ cursor: 'pointer' }}>
-                            Expiry Date {sortConfig.key === 'expiryDate' && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
+                          <th
+                            className="mw-150"
+                            onClick={() => handleSort("expiryDate")}
+                            style={{ cursor: "pointer" }}
+                          >
+                            Expiry Date{" "}
+                            {sortConfig.key === "expiryDate" &&
+                              (sortConfig.direction === "ascending"
+                                ? "▲"
+                                : "▼")}
                           </th>
-                          <th className="mw-150" onClick={() => handleSort('joinDate')} style={{ cursor: 'pointer' }}>
-                            Join Date {sortConfig.key === 'joinDate' && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
+                          <th
+                            className="mw-150"
+                            onClick={() => handleSort("joinDate")}
+                            style={{ cursor: "pointer" }}
+                          >
+                            Join Date{" "}
+                            {sortConfig.key === "joinDate" &&
+                              (sortConfig.direction === "ascending"
+                                ? "▲"
+                                : "▼")}
                           </th>
                           <th className="mw-150">Weight</th>
 
@@ -268,28 +306,19 @@ const Members = () => {
                                   <div className="btn btn-square btn-sm btn-danger tp-btn-light">
                                     <i className="fi fi-rr-trash fs-5" />
                                   </div>
-                                  <Dropdown>
-                                    <Dropdown.Toggle
-                                      className="btn btn-square btn-sm btn-secondary tp-btn-light i-false"
-                                      type="button"
-                                    >
-                                      <i className="fi fi-rr-menu-dots fs-5" />
-                                    </Dropdown.Toggle>
-                                    <Dropdown.Menu
-                                      className="dropdown-menu-end"
-                                      align="end"
-                                    >
-                                      <Dropdown.Item to="#">
-                                        Completed
-                                      </Dropdown.Item>
-                                      <Dropdown.Item to="#">
-                                        Processing
-                                      </Dropdown.Item>
-                                      <Dropdown.Item to="#">
-                                        On Hold
-                                      </Dropdown.Item>
-                                    </Dropdown.Menu>
-                                  </Dropdown>
+                                  <div
+                                    className="btn btn-square btn-sm btn-danger tp-btn-light"
+                                    onClick={() =>
+                                      navigate(
+                                        `/profile/${member.firstName.toLowerCase() + " " + member.lastName.toLowerCase()}`,
+                                        {
+                                          state: { memberId: member._id },
+                                        },
+                                      )
+                                    }
+                                  >
+                                    <i className="fi fi-rr-eye fs-5" />
+                                  </div>
                                 </div>
                               </td>
                             </tr>
@@ -297,7 +326,6 @@ const Members = () => {
                         })}
                       </tbody>
                     </table>
-
                   </div>
                 </div>
               </div>

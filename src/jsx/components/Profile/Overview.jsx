@@ -19,17 +19,29 @@ import DraggableBlog from "./Profile/DragabbleBlog";
 import { Dropdown } from "react-bootstrap";
 import ProjectStatusChart from "./Profile/ProjectStatusChart";
 import { Link } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 
-function Overview(){
-    const [control, setControl] = useState('Today');
-    return(
-        <Fragment>
-            <PageTitle activeMenu={"Overview"} motherMenu={"Dashboadr"} />
-            <div className="container-fluid">
-                <div className="card">
-                    <ProfileOverviewCard activePage="overview" />                
-                </div>
-                <div className="tab-content" id="tabContentMyProfileBottom">
+function Overview() {
+  const [control, setControl] = useState("Today");
+
+  const { fullName } = useParams();
+  const { state } = useLocation();
+
+  console.log(fullName);
+
+  console.log(state?.memberId);
+
+  return (
+    <Fragment>
+      <PageTitle activeMenu={"Overview"} motherMenu={"Dashboard"} />
+      <div className="container-fluid">
+        <div className="card">
+          <ProfileOverviewCard
+            memberId={state?.memberId}
+            activePage="overview"
+          />
+        </div>
+        {/* <div className="tab-content" id="tabContentMyProfileBottom">
                     <div className="row">
                         <div className="col-xxl-5 col-xl-6">
                             <div className="row">                            
@@ -85,24 +97,7 @@ function Overview(){
                                     <SellingCategories/> 
                                 </div>
                                 
-                                <div className="col-xxl-7 col-xl-12 col-md-6">
-                                    <div className="card">
-                                        <div className="card-header">
-                                            <h4 className="card-title">My To Do Items</h4>
-                                            <div className="clearfix">
-                                                <Link to={"#"} className="text-primary me-2">View All</Link>
-                                                <Link to={"#"} className="text-black"> + Add To Do</Link>
-                                            </div>
-                                        </div>
-                                        <div className="card-body px-0 pt-0">                                            
-                                            <div className="list-group list-group-flush ic-draggable dropzoneContainer ic-scroll height440">
-                                                <DraggableBlog />
-                                            </div>
-                                            
-                                        </div>
-                                    </div>
-                                </div>
-                                
+                              
                                 <div className="col-xxl-5 col-xl-12 col-md-6">
                                     <div className="card">
                                         <div className="card-header pb-0 border-0 align-items-center">
@@ -166,10 +161,10 @@ function Overview(){
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </Fragment>
-    )
-} 
+                </div> */}
+      </div>
+    </Fragment>
+  );
+}
 
 export default Overview;

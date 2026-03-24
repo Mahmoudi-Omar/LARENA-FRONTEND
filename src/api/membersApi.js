@@ -10,6 +10,7 @@ const membersApi = {
   getNewMembersThisMonth: () => axiosClient.get("/members/new-this-month"),
   postNewMember: (data) => axiosClient.post("/members", data),
   updateMember: (id, data) => axiosClient.put(`/members/${id}`, data),
+  getMemberById: (id) => axiosClient.get(`members/${id}`),
 };
 
 export default membersApi;
