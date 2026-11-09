@@ -1,97 +1,44 @@
 import axios from 'axios';
-import swal from "sweetalert";
-import {
-    loginConfirmedAction,
-    Logout,
-} from '../store/actions/AuthActions';
+import { loginConfirmedAction, Logout } from '../store/actions/AuthActions';
 
-export function signUp(email, password) {
-    //axios call
-    const postData = {
-        email,
-        password,
-        returnSecureToken: true,
-    };
-    return axios.post(
-        `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=AIzaSyD3RPAp3nuETDn9OQimqn_YF6zdzqWITII`,
-        postData,
-    );
-}
+const api = axios.create({
+    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+    headers: { 'Content-Type': 'application/json' },
+});
 
-export function login(email, password) {
-    const postData = {
-        email,
-        password,
-        returnSecureToken: true,
-    };
-    return axios.post(
-        `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyD3RPAp3nuETDn9OQimqn_YF6zdzqWITII`,
-        postData,
-    );
-}
+export const register = (email, password) => api.post('/users/register', { email, password });
+export const login = (email, password) => api.post('/users/login', { email, password });
 
-export function formatError(errorResponse) {
-    switch (errorResponse.error.message) {
-        case 'EMAIL_EXISTS':            
-            swal("Oops", "Email already exists", "error");
-            break;
-        case 'EMAIL_NOT_FOUND':
-           swal("Oops", "Email not found", "error",{ button: "Try Again!",});
-           break;
-        case 'INVALID_PASSWORD':
-            swal("Oops", "Invalid Password", "error",{ button: "Try Again!",});
-            break;
-        case 'USER_DISABLED':
-            return 'User Disabled';
-
-        default:
-            return '';
-    }
+export function formatError(error) {
+    return error?.response?.data?.message || error?.message || 'Authentication failed. Please try again.';
 }
 
 export function saveTokenInLocalStorage(tokenDetails) {
-    tokenDetails.expireDate = new Date(
-        new Date().getTime() + tokenDetails.expiresIn * 1000,
-    );
-    localStorage.setItem('userDetails', JSON.stringify(tokenDetails));
+    const details = { ...tokenDetails, expireDate: new Date(Date.now() + Number(tokenDetails.expiresIn) * 1000) };
+    localStorage.setItem('userDetails', JSON.stringify(details));
 }
 
 export function runLogoutTimer(dispatch, timer, navigate) {
-    setTimeout(() => {
-        //dispatch(Logout(history));
-        dispatch(Logout(navigate));
-    }, timer);
+    setTimeout(() => dispatch(Logout(navigate)), timer);
 }
 
 export function checkAutoLogin(dispatch, navigate) {
-    const tokenDetailsString = localStorage.getItem('userDetails');
-    let tokenDetails = '';
-    if (!tokenDetailsString) {
-        dispatch(Logout(navigate));
-		return;
+    const stored = localStorage.getItem('userDetails');
+    if (!stored) return;
+    try {
+        const details = JSON.parse(stored);
+        const remaining = new Date(details.expireDate).getTime() - Date.now();
+        if (remaining <= 0) return void dispatch(Logout(navigate));
+        dispatch(loginConfirmedAction(details));
+        runLogoutTimer(dispatch, remaining, navigate);
+    } catch {
+        localStorage.removeItem('userDetails');
     }
-
-    tokenDetails = JSON.parse(tokenDetailsString);
-    let expireDate = new Date(tokenDetails.expireDate);
-    let todaysDate = new Date();
-
-    if (todaysDate > expireDate) {
-        dispatch(Logout(navigate));
-        return;
-    }
-		
-    dispatch(loginConfirmedAction(tokenDetails));
-	
-    const timer = expireDate.getTime() - todaysDate.getTime();
-    runLogoutTimer(dispatch, timer, navigate);
 }
 
 export function isLogin() {
-    const tokenDetailsString = localStorage.getItem('userDetails');
-
-    if (tokenDetailsString) {
-        return true;
-    }else{
-        return false;
-    }
+    const stored = localStorage.getItem('userDetails');
+    if (!stored) return false;
+    try { return new Date(JSON.parse(stored).expireDate).getTime() > Date.now(); }
+    catch { return false; }
 }

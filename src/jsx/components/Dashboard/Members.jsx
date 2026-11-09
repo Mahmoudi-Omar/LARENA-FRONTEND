@@ -19,6 +19,7 @@ const Members = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSport, setSelectedSport] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
+  const [showDraft, setShowDraft] = useState(false);
   const navigate = useNavigate();
 
   const fetchMembers = async () => {
@@ -37,8 +38,15 @@ const Members = () => {
   }, []);
 
   const filteredMembers = useMemo(
-    () => filterMembers(members, searchTerm, selectedSport, selectedStatus),
-    [members, searchTerm, selectedSport, selectedStatus],
+    () =>
+      filterMembers(
+        members,
+        searchTerm,
+        selectedSport,
+        selectedStatus,
+        showDraft,
+      ),
+    [members, searchTerm, selectedSport, selectedStatus, showDraft],
   );
 
   const [sortConfig, setSortConfig] = useState({
@@ -100,6 +108,7 @@ const Members = () => {
     setSearchTerm("");
     setSelectedSport("");
     setSelectedStatus("");
+    setShowDraft(false);
   };
 
   const invite = useRef();
@@ -157,6 +166,7 @@ const Members = () => {
                       <option value="">All</option>
                       <option value="Active">Active</option>
                       <option value="Expired">Expired</option>
+                      <option value="In Draft">In Draft</option>
                     </select>
                   </div>
                   <div className="col-xxl-2 col-xl-3 col-sm-6 col-lg-4 mb-3">
@@ -170,14 +180,31 @@ const Members = () => {
                       <option value="">All</option>
                       <option value="Taekwondo">Taekwondo</option>
                       <option value="Taekwondo Kids">Taekwondo Kids</option>
+                      <option value="Gymnastics">Gymnastics</option>
+                      <option value="Grappling">Grappling</option>
                       <option value="Kickboxing">Kickboxing</option>
                       <option value="Aerobics">Aerobics</option>
                     </select>
                   </div>
-                  <div className="col-xxl-2 col-xl-3 col-sm-6 col-lg-4 mb-3">
+                  <div className="col-xxl-4 col-xl-3 col-sm-12 col-lg-4 mb-3 d-flex align-items-center">
+                    <div className="form-check custom-checkbox mt-4">
+                      <input
+                        type="checkbox"
+                        className="form-check-input"
+                        id="showDraftCheck"
+                        checked={showDraft}
+                        onChange={(e) => setShowDraft(e.target.checked)}
+                      />
+                      <label
+                        className="form-check-label mb-0"
+                        htmlFor="showDraftCheck"
+                      >
+                        Show In Draft
+                      </label>
+                    </div>
                     <button
                       id="resetFilter"
-                      className="btn btn-danger light ms-2"
+                      className="btn btn-danger light ms-3 mt-4"
                       type="button"
                       onClick={handleResetFilters}
                     >
@@ -279,9 +306,11 @@ const Members = () => {
                               <td>
                                 <span
                                   className={`badge light border-0 ${
-                                    member.status == "Active"
+                                    member.status === "Active"
                                       ? "badge-success"
-                                      : "badge-danger"
+                                      : member.status === "In Draft"
+                                        ? "badge-warning"
+                                        : "badge-danger"
                                   }`}
                                 >
                                   {member.status}

@@ -7,14 +7,20 @@ import {
     SIGNUP_FAILED_ACTION,
 } from '../actions/AuthActions';
 
+function getInitialAuth() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('userDetails') || 'null');
+        if (saved?.idToken && new Date(saved.expireDate).getTime() > Date.now()) return saved;
+    } catch {
+        localStorage.removeItem('userDetails');
+    }
+    return {
+        email: '', idToken: '', localId: '', expiresIn: '', refreshToken: '', role: '',
+    };
+}
+
 const initialState = {
-    auth: {
-        email: '',
-        idToken: '',
-        localId: '',
-        expiresIn: '',
-        refreshToken: '',
-    },
+    auth: getInitialAuth(),
     errorMessage: '',
     successMessage: '',
     showLoading: false,

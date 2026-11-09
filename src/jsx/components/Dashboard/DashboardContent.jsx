@@ -19,6 +19,8 @@ import RevenueBySportChart from "./elements/RevenueBySportChart";
 import statisticsApi from "../../../api/statisticsApi";
 import DatePicker from "react-datepicker";
 import { DateRangeContext } from "../../../context/DateRangeContext";
+import PaymentMemberList from "../../constant/paymentMemberList";
+
 
 const DashboardContent = () => {
   const { dateRange } = useContext(DateRangeContext);
@@ -40,6 +42,9 @@ const DashboardContent = () => {
   const [lastMonthIncome, setLastMonthIncome] = useState();
   const [lastMonthExpense, setLastMonthExpense] = useState();
   const [lastMonthNet, setLastMonthNet] = useState();
+  const [selectedSport, setSelectedSport] = useState(null);
+  const [showMembersModal, setShowMembersModal] = useState(false);
+
   const colors = {
     Taekwondo: "primary",
     Kickboxing: "danger",
@@ -174,7 +179,7 @@ const DashboardContent = () => {
     try {
       const response = await statisticsApi.getRevenueBySport(
         startDate,
-        endDate
+        endDate,
       );
       setRevenueBySportData(response.data);
     } catch (error) {
@@ -187,7 +192,7 @@ const DashboardContent = () => {
     try {
       const res = await statisticsApi.getNetIncomeLast7Months(
         startDate,
-        endDate
+        endDate,
       );
       const data = res.data;
       const months = data.map((item) => item.month);
@@ -227,6 +232,7 @@ const DashboardContent = () => {
   }, []);
 
   return (
+    <>
     <div className="row">
       <div className="col-xl-12">
         <div className="card">
@@ -330,10 +336,17 @@ const DashboardContent = () => {
       <div className="col-xxl-3 col-xl-4 col-md-6">
         <div className="card text-center custom-card-1">
           {revenueBySportData.length > 0 && (
-            <RevenueBySportChart data={revenueBySportData} />
+            <RevenueBySportChart
+              data={revenueBySportData}
+              onSliceClick={(sport) => {
+                setSelectedSport(sport);
+                setShowMembersModal(true);
+              }}
+            />
           )}
         </div>
       </div>
+
 
       <div className="col-xxl-5 col-xl-8">
         <div className="card">
@@ -502,7 +515,17 @@ const DashboardContent = () => {
         </div>
       </div>  */}
     </div>
+
+      <PaymentMemberList
+        show={showMembersModal}
+        onHide={() => setShowMembersModal(false)}
+        sport={selectedSport}
+        startDate={startDate}
+        endDate={endDate}
+      />
+    </>
   );
 };
 
 export default DashboardContent;
+

@@ -1,7 +1,9 @@
 import { useContext } from "react";
 
 /// React router dom
-import { Routes, Route, Outlet } from "react-router-dom";
+import { Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { isAuthenticated } from "../store/selectors/AuthSelectors";
 import "./i18n";
 /// Css
 import "./index.css";
@@ -105,6 +107,10 @@ import Error503 from "./pages/Error503";
 import { ThemeContext } from "../context/ThemeContext";
 import Members from "./components/Dashboard/Members";
 import Payments from "./components/Profile/Payments";
+import AthletePerformance from "./components/Dashboard/AthletePerformance";
+import Login from "./pages/Login";
+import Registration from "./pages/Registration";
+
 
 const Markup = () => {
   const allroutes = [
@@ -121,7 +127,9 @@ const Markup = () => {
     { url: "reports", component: <Report /> },
     { url: "expenses", component: <Expenses /> },
     { url: "members", component: <Members /> },
+    { url: "athlete-performance", component: <AthletePerformance /> },
     { url: "task", component: <Task /> },
+
 
     //Apps
     { url: "contacts", component: <Contacts /> },
@@ -209,6 +217,8 @@ const Markup = () => {
   return (
     <>
       <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/page-register" element={<Registration />} />
         <Route path="/page-lock-screen" element={<LockScreen />} />
         <Route path="/page-forgot-password" element={<ForgotPassword />} />
         <Route path="/page-error-400" element={<Error400 />} />
@@ -216,7 +226,7 @@ const Markup = () => {
         <Route path="/page-error-404" element={<Error404 />} />
         <Route path="/page-error-500" element={<Error500 />} />
         <Route path="/page-error-503" element={<Error503 />} />
-        <Route element={<MainLayout />}>
+        <Route element={<RequireAuth><MainLayout /></RequireAuth>}>
           {allroutes.map((data, i) => (
             <Route
               key={i}
@@ -252,6 +262,12 @@ function MainLayout() {
       </div>
     </>
   );
+}
+
+function RequireAuth({ children }) {
+  const authenticated = useSelector(isAuthenticated);
+  const location = useLocation();
+  return authenticated ? children : <Navigate to="/login" state={{ from: location }} replace />;
 }
 
 export default Markup;

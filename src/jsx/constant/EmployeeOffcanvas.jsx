@@ -19,6 +19,7 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
   const [gender, setGender] = useState("");
   const [about, setAbout] = useState("");
   const [editId, setEditId] = useState(null);
+  const [isDraft, setIsDraft] = useState(false);
 
   useImperativeHandle(ref, () => ({
     showEmployeModal(data) {
@@ -34,6 +35,7 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
         setAbout(data.about || "");
         setBirthDate(data.birthDate ? new Date(data.birthDate) : null);
         setJoinDate(data.joinDate ? new Date(data.joinDate) : new Date());
+        setIsDraft(data.isDraft || false);
       } else {
         setEditId(null);
         setFirstName("");
@@ -45,6 +47,7 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
         setAbout("");
         setBirthDate(null);
         setJoinDate(new Date());
+        setIsDraft(false);
       }
     },
   }));
@@ -62,6 +65,7 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
         about,
         birthDate,
         joinDate,
+        isDraft,
       };
       if (editId) {
         await membersApi.updateMember(editId, data);
@@ -79,6 +83,7 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
       setPhone("");
       setGender("");
       setAbout("");
+      setIsDraft(false);
     } catch (error) {
       const errorMsg =
         error.response?.data?.message ||
@@ -166,7 +171,9 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
                   <option data-display="Select">Please select</option>
                   <option value="Taekwondo">Taekwondo</option>
                   <option value="Taekwondo Kids">Taekwondo Kids</option>
+                  <option value="Gymnastics">Gymnastics</option>
                   <option value="Kickboxing">Kickboxing</option>
+                  <option value="Grappling">Grappling</option>
                   <option value="Aerobics">Aerobics</option>
                 </select>
               </div>
@@ -175,7 +182,7 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
                   htmlFor="exampleFormControlInput3"
                   className="form-label"
                 >
-                  Weight <span className="text-danger">*</span>
+                  Weight (kg) <span className="text-danger">*</span>
                 </label>
                 <input
                   type="number"
@@ -247,7 +254,21 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
                 <label className="form-label">
                   About <span className="text-danger">*</span>
                 </label>
-                <textarea rows="2" className="form-control"></textarea>
+                <textarea rows="2" className="form-control" value={about} onChange={(e) => setAbout(e.target.value)}></textarea>
+              </div>
+              <div className="col-xl-12 mb-3">
+                <div className="form-check custom-checkbox">
+                  <input
+                    type="checkbox"
+                    className="form-check-input"
+                    id="isDraftCheck"
+                    checked={isDraft}
+                    onChange={(e) => setIsDraft(e.target.checked)}
+                  />
+                  <label className="form-check-label" htmlFor="isDraftCheck">
+                    Save as Draft (Member not training currently)
+                  </label>
+                </div>
               </div>
             </div>
             <div>
@@ -261,7 +282,7 @@ const EmployeeOffcanvas = forwardRef((props, ref) => {
                 onClick={(e) => handleSubmit(e)}
                 className="btn btn-primary ms-2"
               >
-                  {editId ? "Update" : "Add"}
+                {editId ? "Update" : "Add"}
               </button>
             </div>
           </form>

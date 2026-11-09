@@ -3,7 +3,6 @@ import {
     login,
     runLogoutTimer,
     saveTokenInLocalStorage,
-    signUp,
 } from '../../services/AuthService';
 
 
@@ -15,27 +14,6 @@ export const LOADING_TOGGLE_ACTION = '[Loading action] toggle loading';
 export const LOGOUT_ACTION = '[Logout action] logout action';
 
 
-
-export function signupAction(email, password, navigate) {	
-    return (dispatch) => {
-        signUp(email, password)
-        .then((response) => {
-            saveTokenInLocalStorage(response.data);
-            runLogoutTimer(
-                dispatch,
-                response.data.expiresIn * 1000,
-                //history,
-            );
-            dispatch(confirmedSignupAction(response.data));
-            navigate('/dashboard');
-			//history.push('/dashboard');
-        })
-        .catch((error) => {
-            const errorMessage = formatError(error.response.data);
-            dispatch(signupFailedAction(errorMessage));
-        });
-    };
-}
 
 export function Logout(navigate) {
 	localStorage.removeItem('userDetails');
@@ -63,7 +41,7 @@ export function loginAction(email, password, navigate) {
             .catch((error) => {
 				
 				
-                const errorMessage = formatError(error.response.data);
+                const errorMessage = formatError(error);
                 dispatch(loginFailedAction(errorMessage));
             });
     };

@@ -7,10 +7,13 @@ import expensesApi from "../../../api/expensesApi";
 import { toast } from "react-toastify";
 
 const Expenses = () => {
-  const [expenseTitle, setExpenseTitle] = useState();
-  const [expenseAmount, setExpenseAmount] = useState();
-  const [expenseCategory, setExpenseCategory] = useState();
-  const [expenseDescription, setExpenseDescription] = useState();
+  const [expenseTitle, setExpenseTitle] = useState("");
+  const [expenseAmount, setExpenseAmount] = useState("");
+  const [expenseCategory, setExpenseCategory] = useState("");
+  const [expenseDate, setExpenseDate] = useState(
+    new Date().toISOString().split("T")[0]
+  );
+  const [expenseDescription, setExpenseDescription] = useState("");
   const [expenses, setExpenses] = useState([]);
 
   const nav = useNavigate();
@@ -22,6 +25,7 @@ const Expenses = () => {
         title: expenseTitle,
         amount: expenseAmount,
         category: expenseCategory,
+        date: expenseDate,
         description: expenseDescription,
       };
       await expensesApi.postNewExpense(data);
@@ -97,13 +101,23 @@ const Expenses = () => {
                   </div>
 
                   <div className="form-group mb-3">
+                    <label className="form-label">Date</label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      value={expenseDate}
+                      onChange={(e) => setExpenseDate(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group mb-3">
                     <label className="form-label">Description</label>
                     <input
                       type="text"
                       className="form-control"
                       placeholder="..."
                       value={expenseDescription}
-                      onChange={setExpenseDescription}
+                      onChange={(e) => setExpenseDescription(e.target.value)}
                     />
                   </div>
                   <button

@@ -7,116 +7,132 @@ import LogoutPage from "./Logout";
 import { IMAGES, SVGICON } from "../../constant/theme";
 import ProfileTab from "../../../assets/images/tab/1.jpg";
 import FullScreen from "./FullScreen";
+import membersApi from "../../../api/membersApi";
 
 const NotificationBlog = () => {
-  return (
-    <>
-      <div className="d-flex align-items-center p-2 bg-action-light rounded">
-        <div className="d-inline-block">
-          <img
-            src={IMAGES.smallavatar1}
-            alt=""
-            className="rounded-circle avatar avatar-sm"
-          />
-        </div>
-        <div className="clearfix ms-2">
-          <h6 className="fs-13 mb-0 fw-semibold">Dr sultads Send you Photo</h6>
-          <small>29 July 2020 - 02:26 PM</small>
-        </div>
-      </div>
-      <div className="d-flex align-items-center p-2 bg-action-light rounded">
-        <div className="d-inline-block">
-          <div className="avatar avatar-sm avatar-success rounded-circle">
-            KG
+  const [expiredMembers, setExpiredMembers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [nextSkip, setNextSkip] = useState(10);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadFirstPage = async (isRefresh = false) => {
+      try {
+        const { data } = await membersApi.getExpiredNotifications(0);
+        if (mounted) {
+          if (!isRefresh) setNextSkip(data.data.length);
+          setExpiredMembers((current) => {
+            if (!isRefresh || current.length <= 10) return data.data;
+            const firstPageIds = new Set(data.data.map((member) => member._id));
+            const previouslyLoaded = current.filter(
+              (member) => !firstPageIds.has(member._id),
+            );
+            return [...data.data, ...previouslyLoaded];
+          });
+          setHasMore(data.hasMore || data.total > 10);
+          setError(false);
+        }
+      } catch {
+        if (mounted) setError(true);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    loadFirstPage();
+    const intervalId = window.setInterval(() => loadFirstPage(true), 60 * 1000);
+    return () => {
+      mounted = false;
+      window.clearInterval(intervalId);
+    };
+  }, []);
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    setMoreError(false);
+    try {
+      const { data } = await membersApi.getExpiredNotifications(nextSkip);
+      setExpiredMembers((current) => {
+        const existingIds = new Set(current.map((member) => member._id));
+        return [
+          ...current,
+          ...data.data.filter((member) => !existingIds.has(member._id)),
+        ];
+      });
+      setNextSkip((current) => current + data.data.length);
+      setHasMore(data.hasMore);
+    } catch {
+      setMoreError(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  if (loading)
+    return <p className="text-center text-muted my-3">Checking memberships…</p>;
+  if (error)
+    return (
+      <p className="text-center text-danger my-3">
+        Could not load expired memberships.
+      </p>
+    );
+  if (expiredMembers.length === 0)
+    return (
+      <p className="text-center text-muted my-3">No expired memberships.</p>
+    );
+
+  return expiredMembers
+    .map((member) => {
+      const initials =
+        `${member.firstName?.trim()?.[0] || ""}${member.lastName?.trim()?.[0] || ""}`.toUpperCase() ||
+        "?";
+      const fullName =
+        [member.firstName, member.lastName].filter(Boolean).join(" ") ||
+        "Athlete";
+      return (
+        <div
+          key={member._id}
+          className="d-flex align-items-center p-2 bg-action-light rounded mb-2"
+        >
+          <div
+            className="avatar avatar-sm avatar-danger rounded-circle d-flex align-items-center justify-content-center fw-semibold"
+            aria-label={`${fullName} initials`}
+          >
+            {initials}
+          </div>
+          <div className="clearfix ms-2">
+            <h6 className="fs-13 mb-0 fw-semibold">
+              Membership expired: {fullName}
+            </h6>
+            <small>
+              Ended {new Date(member.latestExpiry).toLocaleDateString()}
+            </small>
           </div>
         </div>
-        <div className="clearfix ms-2">
-          <h6 className="fs-13 mb-0 fw-semibold">
-            Resport created successfully
-          </h6>
-          <small>29 July 2020 - 02:26 PM</small>
-        </div>
-      </div>
-      <div className="d-flex align-items-center p-2 bg-action-light rounded">
-        <div className="d-inline-block">
-          <div className="avatar avatar-sm avatar-primary rounded-circle">
-            <i className="fa fa-home"></i>
-          </div>
-        </div>
-        <div className="clearfix ms-2">
-          <h6 className="fs-13 mb-0 fw-semibold">Reminder : Treatment Time!</h6>
-          <small>29 July 2020 - 02:26 PM</small>
-        </div>
-      </div>
-      <div className="d-flex align-items-center p-2 bg-action-light rounded">
-        <div className="d-inline-block">
-          <img
-            src={IMAGES.smallavatar2}
-            alt=""
-            className="rounded-circle avatar avatar-sm"
-          />
-        </div>
-        <div className="clearfix ms-2">
-          <h6 className="fs-13 mb-0 fw-semibold">
-            Resport created successfully
-          </h6>
-          <small>29 July 2020 - 02:26 PM</small>
-        </div>
-      </div>
-      <div className="d-flex align-items-center p-2 bg-action-light rounded">
-        <div className="d-inline-block">
-          <img
-            src={IMAGES.smallavatar3}
-            alt="avat"
-            className="rounded-circle avatar avatar-sm"
-          />
-        </div>
-        <div className="clearfix ms-2">
-          <h6 className="fs-13 mb-0 fw-semibold">Dr sultads Send you Photo</h6>
-          <small>29 July 2020 - 02:26 PM</small>
-        </div>
-      </div>
-      <div className="d-flex align-items-center p-2 bg-action-light rounded">
-        <div className="d-inline-block">
-          <div className="avatar avatar-sm avatar-success rounded-circle">
-            KG
-          </div>
-        </div>
-        <div className="clearfix ms-2">
-          <h6 className="fs-13 mb-0 fw-semibold">
-            Resport created successfully
-          </h6>
-          <small>29 July 2020 - 02:26 PM</small>
-        </div>
-      </div>
-      <div className="d-flex align-items-center p-2 bg-action-light rounded">
-        <div className="d-inline-block">
-          <div className="avatar avatar-sm avatar-primary rounded-circle">
-            <i className="fa fa-home"></i>
-          </div>
-        </div>
-        <div className="clearfix ms-2">
-          <h6 className="fs-13 mb-0 fw-semibold">Reminder : Treatment Time!</h6>
-          <small>29 July 2020 - 02:26 PM</small>
-        </div>
-      </div>
-      <div className="d-flex align-items-center p-2 bg-action-light rounded">
-        <div className="d-inline-block">
-          <img
-            src={IMAGES.smallavatar4}
-            alt="avat4"
-            className="rounded-circle avatar avatar-sm"
-          />
-        </div>
-        <div className="clearfix ms-2">
-          <h6 className="fs-13 mb-0 fw-semibold">
-            Resport created successfully
-          </h6>
-          <small>29 July 2020 - 02:26 PM</small>
-        </div>
-      </div>
-    </>
-  );
+      );
+    })
+    .concat(
+      moreError ? (
+        <p key="more-error" className="text-center text-danger my-2">
+          Could not load more notifications.
+        </p>
+      ) : null,
+      hasMore ? (
+        <button
+          key="see-more"
+          type="button"
+          className="btn btn-link w-100 text-center"
+          onClick={loadMore}
+          disabled={loadingMore}
+        >
+          {loadingMore ? "Loading…" : "See more"}
+        </button>
+      ) : null,
+    );
 };
 
 const languages = [
@@ -176,7 +192,7 @@ const Header = ({ onNote }) => {
               <h1 className="main-title">{title}</h1>
             </div>
             <ul className="navbar-nav header-right">
-              <li className="nav-item">
+              {/* <li className="nav-item">
                 <Dropdown onSelect={handleSelect}>
                   <Dropdown.Toggle
                     as="div"
@@ -209,7 +225,7 @@ const Header = ({ onNote }) => {
                     ))}
                   </Dropdown.Menu>
                 </Dropdown>
-              </li>
+              </li> */}
 
               <li className="nav-item dropdown notification_dropdown">
                 <Dropdown>
@@ -226,10 +242,6 @@ const Header = ({ onNote }) => {
                     <div className="ic-scroll p-2" style={{ height: "380px" }}>
                       <NotificationBlog />
                     </div>
-                    <Link className="d-block text-center p-3 border-top" to="#">
-                      See all notifications{" "}
-                      <i className="fa fa-arrow-right"></i>
-                    </Link>
                   </Dropdown.Menu>
                 </Dropdown>
               </li>
@@ -260,7 +272,7 @@ const Header = ({ onNote }) => {
                     </div>
                   </div>
                 </Dropdown.Toggle>
-                <Dropdown.Menu align="end">
+                {/* <Dropdown.Menu align="end">
                   <li>
                     <div className="py-2 d-flex px-3">
                       <img
@@ -432,7 +444,7 @@ const Header = ({ onNote }) => {
                   <li>
                     <LogoutPage />
                   </li>
-                </Dropdown.Menu>
+                </Dropdown.Menu> */}
               </Dropdown>
             </ul>
           </div>

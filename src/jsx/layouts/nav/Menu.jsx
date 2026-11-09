@@ -25,6 +25,11 @@ export const getMenuList = (t) => [
     iconStyle: <i className="fi fi-rr-file-invoice-dollar" />,
     to: "expenses",
   },
+  {
+    title: t("Performance"),
+    iconStyle: <i className="fi fi-rs-dashboard" />,
+    to: "athlete-performance",
+  },
   // //Tasks
   // {
   //   title: t("Tasks"),

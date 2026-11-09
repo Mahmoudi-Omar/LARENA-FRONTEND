@@ -33,17 +33,20 @@ const InviteCustomer = forwardRef((props, ref) => {
         paymentDate,
         amount,
       };
+      console.log("###########");
+      console.log(data);
       await paymentsApi.postPayment(data);
       toast.success("✅ Payment added successfully!");
       if (props.onPaymentAdded) props.onPaymentAdded();
     } catch (error) {
+      console.log("error");
+      console.log(error);
       const errorMsg =
         error.response?.data?.message ||
         error.response?.data?.errmsg ||
         "Failed to add member. Please try again.";
 
       toast.error(`❌ Cannot add member: ${errorMsg}`);
-      return error;
       return error;
     } finally {
       setInviteModal(false);
@@ -133,7 +136,7 @@ const InviteCustomer = forwardRef((props, ref) => {
                     className="form-control"
                     placeholder="Amount"
                     value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
+                    onChange={(e) => setAmount(Number(e.target.value))}
                   />
                 </div>
               </div>

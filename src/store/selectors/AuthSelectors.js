@@ -1,4 +1,4 @@
 export const isAuthenticated = (state) => {
-    if (state.auth.auth.idToken) return true;
-    return false;
+    const user = state.auth.auth;
+    return Boolean(user.idToken && (user.role === 'admin' || user.status === 'confirmed'));
 };

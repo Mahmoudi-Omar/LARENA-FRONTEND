@@ -13,6 +13,10 @@ const statisticsApi = {
     axiosClient.get("/statistics/revenue", {
       params: { startDate, endDate },
     }),
+  getMembersBySport: (sport, startDate, endDate) =>
+    axiosClient.get("/statistics/members-by-sport", {
+      params: { sport, startDate, endDate },
+    }),
 };
 
 export default statisticsApi;

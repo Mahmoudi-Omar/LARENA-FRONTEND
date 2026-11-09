@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
 /// Components
 import Index from "./jsx";
@@ -25,14 +25,6 @@ import "./assets/css/style.css";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-const ForgotPassword = lazy(() => import("./jsx/pages/ForgotPassword"));
-const SignUp = lazy(() => import("./jsx/pages/Registration"));
-const Login = lazy(() => {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(import("./jsx/pages/Login")), 500);
-  });
-});
-
 function withRouter(Component) {
   function ComponentWithRouterProp(props) {
     let location = useLocation();
@@ -46,6 +38,11 @@ function withRouter(Component) {
 }
 
 function App(props) {
+  const navigate = props.router.navigate;
+  useEffect(() => {
+    checkAutoLogin(props.dispatch, navigate);
+  }, [navigate, props.dispatch]);
+
   return (
     <>
       <Suspense

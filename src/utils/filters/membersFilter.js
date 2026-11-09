@@ -16,11 +16,12 @@ export const filterByStatus = (member, status) => {
   return member.status === status;
 };
 
-export const filterMembers = (members, term, selectedSport, selectedStatus) => {
+export const filterMembers = (members, term, selectedSport, selectedStatus, showDraft) => {
   return members.filter(
     (member) =>
       filterByFullName(member, term) &&
       filterBySport(member, selectedSport) &&
-      filterByStatus(member, selectedStatus)
+      filterByStatus(member, selectedStatus) &&
+      (showDraft ? true : member.status !== "In Draft")
   );
 };

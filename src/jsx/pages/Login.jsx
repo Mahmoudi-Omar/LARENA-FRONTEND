@@ -11,10 +11,10 @@ import { SVGICON } from '../constant/theme';
 function Login (props) {
 	const [showIcon, setShowIcon] = useState(true);	
 	const navigate = useNavigate();
-    const [email, setEmail] = useState('demo@example.com');
+    const [email, setEmail] = useState('');
     let errorsObj = { email: '', password: '' };
     const [errors, setErrors] = useState(errorsObj);
-    const [password, setPassword] = useState('123456');
+    const [password, setPassword] = useState('');
     const dispatch = useDispatch();
 
     function onLogin(e) {		
@@ -99,7 +99,7 @@ function Login (props) {
 								</div>
 								<div className="d-flex gap-2 flex-wrap justify-content-between mb-4 mb-lg-5">
 									<div className="form-check custom-checkbox mb-0">
-										<input type="checkbox" className="form-check-input" id="customCheckBox1" required="" />
+										<input type="checkbox" className="form-check-input" id="customCheckBox1" />
 										<label className="form-check-label" htmlFor="customCheckBox1">Remember me</label>
 									</div>
 									<Link to="/page-forgot-password" className="btn-link text-primary">Forgot Password?</Link>

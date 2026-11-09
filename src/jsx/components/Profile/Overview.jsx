@@ -20,9 +20,16 @@ import { Dropdown } from "react-bootstrap";
 import ProjectStatusChart from "./Profile/ProjectStatusChart";
 import { Link } from "react-router-dom";
 import { useParams, useLocation } from "react-router-dom";
+import EvaluationForm from "../Dashboard/elements/EvaluationForm";
+import ReactApexChart from "react-apexcharts";
+import evaluationsApi from "../../../api/evaluationsApi";
+import { useEffect } from "react";
 
 function Overview() {
   const [control, setControl] = useState("Today");
+  const [showEvalForm, setShowEvalForm] = useState(false);
+  const [evaluations, setEvaluations] = useState([]);
+  const [member, setMember] = useState(null);
 
   const { fullName } = useParams();
   const { state } = useLocation();
@@ -30,6 +37,63 @@ function Overview() {
   console.log(fullName);
 
   console.log(state?.memberId);
+
+  const loadEvaluations = async () => {
+    if (!state?.memberId) return;
+    try {
+      const res = await evaluationsApi.getLatest(state.memberId);
+      setEvaluations(res.data);
+      // We don't have the full member object here, so we construct a fake one for the form
+      // The form just needs _id, firstName, lastName, sport
+      if (!member) {
+        const parts = fullName ? fullName.split("-") : [];
+        setMember({
+          _id: state.memberId,
+          firstName: parts[0] || "Athlete",
+          lastName: parts[1] || "",
+          sport: "Member",
+        });
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  useEffect(() => {
+    loadEvaluations();
+  }, [state?.memberId]);
+
+  // Radar chart Data
+  const avg = (evals, key) => {
+    const valid = evals.filter((e) => e[key] != null && e.attendance !== false);
+    if (!valid.length) return 0;
+    return parseFloat(
+      (valid.reduce((s, e) => s + (e[key] || 0), 0) / valid.length).toFixed(1),
+    );
+  };
+
+  const METRICS = [
+    { key: "performanceScore", label: "Overall" },
+    { key: "technique", label: "Technique" },
+    { key: "speed", label: "Speed" },
+    { key: "strength", label: "Strength" },
+    { key: "discipline", label: "Discipline" },
+    { key: "stamina", label: "Stamina" },
+    { key: "teamwork", label: "Teamwork" },
+  ];
+
+  const radarSeries = [
+    { name: "Avg Score", data: METRICS.map((m) => avg(evaluations, m.key)) },
+  ];
+  const radarOptions = {
+    chart: { type: "radar", toolbar: { show: false } },
+    xaxis: { categories: METRICS.map((m) => m.label) },
+    yaxis: { min: 0, max: 5, tickAmount: 5 },
+    fill: { opacity: 0.25 },
+    stroke: { width: 2 },
+    markers: { size: 3 },
+    colors: ["#283593"],
+  };
 
   return (
     <Fragment>
@@ -163,6 +227,15 @@ function Overview() {
                     </div>
                 </div> */}
       </div>
+
+      {member && (
+        <EvaluationForm
+          show={showEvalForm}
+          onHide={() => setShowEvalForm(false)}
+          member={member}
+          onSaved={loadEvaluations}
+        />
+      )}
     </Fragment>
   );
 }
